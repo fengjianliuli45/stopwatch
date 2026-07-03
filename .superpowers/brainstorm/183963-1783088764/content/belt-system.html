@@ -1,0 +1,78 @@
+<h2>Stopwatch · 段位系统</h2>
+<p class="subtitle">跆拳道式晋升 · 按钮颜色跟随段位</p>
+
+<div class="section">
+  <h3>晋升逻辑</h3>
+  <p>每次坚持锻炼 + 重新评估身体数据 = 升一段</p>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-body">
+      <h3>⬜ 白带</h3>
+      <p>初次 · 第一次设定目标</p>
+      <p style="color:#aaa;font-size:0.9em">按钮：白色浮雕</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h3>🟡 黄带</h3>
+      <p>第一次重新评估 · 坚持中</p>
+      <p style="color:#c9a800;font-size:0.9em">按钮：暖金色微光</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h3>🟢→🔵 绿/蓝/红</h3>
+      <p>持续晋级 · 逐步靠近目标</p>
+      <p style="color:#888;font-size:0.9em">按钮颜色随段位加深</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h3>🟡 金色</h3>
+      <p>完成第一次目标 · 最高荣誉</p>
+      <p style="color:#d4a800;font-size:0.9em">按钮：金色浮雕 · 光泽流转</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h3>⚫ 暗金</h3>
+      <p>继续设定+达成新目标 · 秦国黑为尊</p>
+      <p style="color:#8b7500;font-size:0.9em">按钮：暗金色 · 像黑卡·黑色支付宝</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>段位映射</h3>
+  <table style="width:100%">
+    <tr><td style="padding:4px">白</td><td>0 次评估 · 初次设定目标</td></tr>
+    <tr><td style="padding:4px">黄</td><td>1 次评估</td></tr>
+    <tr><td style="padding:4px">绿</td><td>2 次评估</td></tr>
+    <tr><td style="padding:4px">蓝</td><td>3 次评估</td></tr>
+    <tr><td style="padding:4px">红</td><td>4 次评估</td></tr>
+    <tr><td style="padding:4px">🏆金</td><td>完成第一次目标</td></tr>
+    <tr><td style="padding:4px">⚫暗金</td><td>持续达成 · 秦国之尊</td></tr>
+  </table>
+</div>
+
+<div class="section"><h3>问题</h3></div>
+
+<div class="options">
+  <div class="option" data-choice="belt-auto" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content"><h3>自动升段</h3><p>评估完自动通知升段，按钮下次打开已变色</p></div>
+  </div>
+  <div class="option" data-choice="belt-anim" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content"><h3>升段动画</h3><p>评估完成 → 全屏腰带变色/断裂动画 → 新段位揭示</p></div>
+  </div>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="ok-belt" onclick="toggleSelect(this)">
+    <div class="letter">✓</div>
+    <div class="content"><h3>满意，写设计文档</h3></div>
+  </div>
+</div>

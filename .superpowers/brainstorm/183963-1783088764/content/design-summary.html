@@ -1,0 +1,83 @@
+<h2>Stopwatch · 完整设计总览</h2>
+<p class="subtitle">暖瓷白 · 浅浮雕按钮 · 死亡搁浅式同道连接</p>
+
+<div class="section">
+  <h3>🧱 视觉系统</h3>
+  <table style="width:100%; border-collapse: collapse;">
+    <tr><td style="padding:6px 0;color:#888">基调</td><td>暖瓷白 · 微暖米白底</td></tr>
+    <tr><td style="padding:6px 0;color:#888">按钮</td><td>圆形浅浮雕 · 「开始」</td></tr>
+    <tr><td style="padding:6px 0;color:#888">边缘</td><td>磨砂玻璃透明过渡</td></tr>
+    <tr><td style="padding:6px 0;color:#888">配色</td><td>统一暖瓷白贯穿全 App</td></tr>
+  </table>
+</div>
+
+<div class="section">
+  <h3>📱 屏幕流</h3>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-body">
+      <h3>0. 入门问答</h3>
+      <p>AI 分步引导 · 一问一答 · 身体参数 → 生成训练计划</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h3>1. 主屏</h3>
+      <p>只有圆形浮雕「开始」· 极简留白</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h3>2. 训练中</h3>
+      <p>顶部动作演示+名称 · 中部计时器 · 底部「开始下一组」</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h3>3a. 组间 · 同道鼓励</h3>
+      <p>完成一组 → 弹随机同道自拍 · 👍点赞/关注 → 「也拍一张？」→ 自拍分享</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h3>3b. 组间 · 休息</h3>
+      <p>倒计时 + 下一组动作预览</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h3>4. 全部结束</h3>
+      <p>动画庆祝 → 数据总结(用时/组数/消耗/AI评语) → 🥗解锁饮食</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>🔄 鼓励闭环</h3>
+  <div class="mockup">
+    <div class="mockup-body">
+      <p style="font-family:monospace;line-height:2">
+      完成一组 → 同道自拍 ─👍→ 「也拍一张？」→ 📷自拍 ✗
+      </p>
+      <p style="color:#888;font-size:0.9em">跳过也进休息倒计时，不强制拍摄</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>📋 待定</h3>
+  <div class="placeholder">饮食拍照屏（后续单独设计）</div>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="approve" onclick="toggleSelect(this)">
+    <div class="letter">✓</div>
+    <div class="content"><h3>确认，写设计文档</h3></div>
+  </div>
+  <div class="option" data-choice="revise" onclick="toggleSelect(this)">
+    <div class="letter">✎</div>
+    <div class="content"><h3>需要改</h3></div>
+  </div>
+</div>

@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.stopwatch.dev.app-mergeDebugResources-55:/values-watch-v21/values-watch-v21.xml",
+            "map": [
+                {
+                    "source": "/home/yuanzhinv45/.gradle/caches/8.11.1/transforms/dc9728b35a6eadcde310bee02d8eeb7f/transformed/appcompat-1.1.0/res/values-watch-v21/values-watch-v21.xml",
+                    "from": {
+                        "startLines": "2,6,10",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "55,271,499",
+                        "endLines": "5,9,13",
+                        "endColumns": "12,12,12",
+                        "endOffsets": "266,494,724"
+                    }
+                }
+            ]
+        }
+    ]
+}

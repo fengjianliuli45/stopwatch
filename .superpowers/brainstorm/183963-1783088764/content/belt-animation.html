@@ -1,0 +1,53 @@
+<h2>升段动画 · 三种方案</h2>
+<p class="subtitle">跆拳道腰带晋级仪式感</p>
+
+<div class="cards">
+  <div class="card" data-choice="anim-break" onclick="toggleSelect(this)">
+    <div class="card-body">
+      <h3>A — 腰带回旋断裂</h3>
+      <p>当前腰带在屏幕中央缓慢旋转 → 加速旋转 → 「咔嚓」从中断裂飞散 → 新腰带从碎片中浮现 → 展开新颜色</p>
+      <p style="color:#888;font-size:0.85em">震撼 · 适合大幅度晋级（黄→绿、红→金）</p>
+    </div>
+  </div>
+  <div class="card" data-choice="anim-melt" onclick="toggleSelect(this)">
+    <div class="card-body">
+      <h3>B — 褪色重染</h3>
+      <p>当前腰带静止 → 颜色像墨水滴入水面一样褪去 → 新颜色从两端缓缓注入 → 腰带微动一下</p>
+      <p style="color:#888;font-size:0.85em">优雅 · 陶瓷白调性匹配 · 像釉色变化</p>
+    </div>
+  </div>
+  <div class="card" data-choice="anim-pulse" onclick="toggleSelect(this)">
+    <div class="card-body">
+      <h3>C — 脉动进化</h3>
+      <p>腰带心跳脉冲（放大缩小）→ 每次脉动颜色加深一层 → 最终定格新段位 → 一道光扫过腰带</p>
+      <p style="color:#888;font-size:0.85em">节奏感 · 像游戏升级 · 短促有力</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>动画时长</h3>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="anim-short" onclick="toggleSelect(this)">
+    <div class="letter">短</div>
+    <div class="content"><h3>1.5 秒</h3><p>快速利落 · 不打断训练节奏</p></div>
+  </div>
+  <div class="option" data-choice="anim-long" onclick="toggleSelect(this)">
+    <div class="letter">长</div>
+    <div class="content"><h3>3-4 秒</h3><p>仪式感强 · 值得等待</p></div>
+  </div>
+</div>
+
+<div class="section"><h3>动画触发时机</h3></div>
+<div class="options">
+  <div class="option" data-choice="trigger-end" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content"><h3>全部结束页</h3><p>看完成绩总结 → AI 评语 → 触发升段动画 → 返回主屏</p></div>
+  </div>
+  <div class="option" data-choice="trigger-main" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content"><h3>下次打开主屏</h3><p>评估完先看结果 → 下次进入 App 才播放动画 → 按钮已变色</p></div>
+  </div>
+</div>

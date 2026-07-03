@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.stopwatch.dev.app-mergeDebugResources-55:/values-h720dp-v13/values-h720dp-v13.xml",
+            "map": [
+                {
+                    "source": "/home/yuanzhinv45/.gradle/caches/8.11.1/transforms/dc9728b35a6eadcde310bee02d8eeb7f/transformed/appcompat-1.1.0/res/values-h720dp-v13/values-h720dp-v13.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "66",
+                        "endOffsets": "117"
+                    }
+                }
+            ]
+        }
+    ]
+}

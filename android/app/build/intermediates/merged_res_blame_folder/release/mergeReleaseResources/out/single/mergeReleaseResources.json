@@ -1,0 +1,10 @@
+[
+    {
+        "merged": "com.stopwatch.dev.app-release-44:/xml_file_paths.xml.flat",
+        "source": "com.stopwatch.dev.app-main-45:/xml/file_paths.xml"
+    },
+    {
+        "merged": "com.stopwatch.dev.app-release-44:/drawable_ic_launcher.xml.flat",
+        "source": "com.stopwatch.dev.app-main-45:/drawable/ic_launcher.xml"
+    }
+]

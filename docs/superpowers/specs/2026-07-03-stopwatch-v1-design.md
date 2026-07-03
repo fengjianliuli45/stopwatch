@@ -60,6 +60,14 @@ AI 健身教练。像秒表一样简单——打开即练。核心差异化：**
 
 ## 4. 屏幕流
 
+### 4.0 账户系统
+
+- Firebase Auth（Email + Password）
+- 注册/登录邮箱 + 密码
+- 新用户 → 跳转入门问答
+- 老用户 → 直接进入主屏
+- 用户数据（段位/身体参数/训练历史）存 Firestore
+
 ### 4.1 入门（首次/重新评估时）
 
 - AI 分步问答引导
@@ -179,6 +187,8 @@ AI 健身教练。像秒表一样简单——打开即练。核心差异化：**
 ## 8. 技术栈
 
 - Android：Kotlin + Jetpack Compose
+- 账户：Firebase Auth（Email + Password）
+- 数据：Firestore（用户数据/训练记录/段位）
 - UI 设计：Stitch（Google Cloud MCP）
 - AI：DeepSeek / 智谱 GLM（训练计划 + 饮食识别 + 食谱推荐）
 - 相机：CameraX

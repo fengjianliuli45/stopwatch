@@ -4,55 +4,42 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import com.stopwatch.dev.ui.theme.Background
-import com.stopwatch.dev.ui.theme.OnSurfaceVariant
-import com.stopwatch.dev.ui.theme.PrimaryOrange
-import com.stopwatch.dev.ui.theme.SecondaryRed
+import androidx.compose.ui.platform.LocalContext
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import com.stopwatch.dev.auth.AuthException
+import com.stopwatch.dev.auth.FirebaseAuthRepository
+import com.stopwatch.dev.data.BeltRank
+import com.stopwatch.dev.data.BeltRules
+import com.stopwatch.dev.data.BeltStats
+import com.stopwatch.dev.data.FirestoreUserRepository
+import com.stopwatch.dev.data.PlanFactory
+import com.stopwatch.dev.data.PlanRepository
+import com.stopwatch.dev.data.PlanStore
+import com.stopwatch.dev.data.TrainingPlan
+import com.stopwatch.dev.data.UserDataSync
+import com.stopwatch.dev.data.UserProfile
+import com.stopwatch.dev.data.WorkoutSession
+import com.stopwatch.dev.ui.screen.BeltPromotionScreen
+import com.stopwatch.dev.ui.screen.DoneScreen
+import com.stopwatch.dev.ui.screen.GeneratingPlanScreen
+import com.stopwatch.dev.ui.screen.LoginScreen
+import com.stopwatch.dev.ui.screen.MainScreen
+import com.stopwatch.dev.ui.screen.OnboardingScreen
+import com.stopwatch.dev.ui.screen.PlanScreen
+import com.stopwatch.dev.ui.screen.RestScreen
+import com.stopwatch.dev.ui.screen.TrainingScreen
 import com.stopwatch.dev.ui.theme.StopwatchTheme
-import com.stopwatch.dev.ui.theme.SurfaceGlass
-import com.stopwatch.dev.update.UpdateInfoCard
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,328 +53,326 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private data class Exercise(val name: String, val sets: String)
-
-private val todayPlan = listOf(
-    Exercise("卷腹", "3 × 15"),
-    Exercise("俯卧撑", "3 × 12"),
-    Exercise("深蹲", "3 × 20"),
-    Exercise("平板支撑", "3 × 45秒"),
-)
-
-private enum class AppTab {
-    Train,
-    Diet,
-    Profile,
+private enum class Screen {
+    Login, Onboard, Generating, BeltPromo, Main, Plan, Training, Rest, Done, Diet,
 }
 
 @Composable
-fun StopwatchApp() {
-    var running by remember { mutableStateOf(false) }
-    var elapsedSeconds by remember { mutableLongStateOf(0L) }
-    var workoutDone by remember { mutableStateOf(false) }
-    var selectedTab by remember { mutableStateOf(AppTab.Train) }
+private fun StopwatchApp() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val authRepo = remember { FirebaseAuthRepository() }
 
-    LaunchedEffect(running) {
-        while (running) {
-            delay(1000)
-            elapsedSeconds++
+    var authUser by remember { mutableStateOf<FirebaseUser?>(authRepo.currentUser) }
+    DisposableEffect(Unit) {
+        val listener = FirebaseAuth.AuthStateListener { authUser = it.currentUser }
+        FirebaseAuth.getInstance().addAuthStateListener(listener)
+        onDispose { FirebaseAuth.getInstance().removeAuthStateListener(listener) }
+    }
+
+    val uid = authUser?.uid
+    val planStore = remember(uid) { PlanStore(context.applicationContext, uid) }
+    val userSync = remember(uid) {
+        uid?.let { UserDataSync(planStore, FirestoreUserRepository(it)) }
+    }
+
+    var screen by rememberSaveable { mutableStateOf(Screen.Login.name) }
+    var belt by rememberSaveable { mutableStateOf(BeltRank.WHITE.name) }
+    var beltStats by remember { mutableStateOf(BeltStats()) }
+    var profile by remember { mutableStateOf<UserProfile?>(null) }
+    var plan by remember { mutableStateOf<TrainingPlan?>(null) }
+    var session by remember { mutableStateOf<WorkoutSession?>(null) }
+    var generatingKey by remember { mutableStateOf(0) }
+    var isReassessment by remember { mutableStateOf(false) }
+    var promoFrom by remember { mutableStateOf<BeltRank?>(null) }
+    var promoTo by remember { mutableStateOf<BeltRank?>(null) }
+    var authLoading by remember { mutableStateOf(false) }
+    var authError by remember { mutableStateOf<String?>(null) }
+    var authInfo by remember { mutableStateOf<String?>(null) }
+
+    val currentScreen = Screen.valueOf(screen)
+    val currentBelt = BeltRank.valueOf(belt)
+
+    fun go(to: Screen) { screen = to.name }
+
+    fun applySnapshot(p: UserProfile?, t: TrainingPlan?, b: BeltRank, stats: BeltStats) {
+        profile = p
+        plan = t
+        belt = b.name
+        beltStats = stats
+    }
+
+    suspend fun persistAll(p: UserProfile, t: TrainingPlan, b: BeltRank, stats: BeltStats) {
+        beltStats = stats
+        belt = b.name
+        userSync?.push(p, t, b, stats) ?: planStore.saveAll(p, t, b, stats)
+    }
+
+    fun persistPlan(updated: TrainingPlan) {
+        plan = updated
+        val p = profile ?: return
+        planStore.saveAll(p, updated, currentBelt, beltStats)
+        scope.launch { userSync?.push(p, updated, currentBelt, beltStats) }
+    }
+
+    fun navigateAfterProgress(fromBelt: BeltRank, stats: BeltStats, nextBelt: BeltRank) {
+        beltStats = stats
+        val promotion = BeltRules.promotion(fromBelt, stats)
+        if (promotion != null) {
+            promoFrom = fromBelt
+            promoTo = promotion
+            belt = promotion.name
+            scope.launch {
+                val p = profile
+                val t = plan
+                if (p != null && t != null) {
+                    persistAll(p, t, promotion, stats)
+                } else {
+                    planStore.saveBelt(promotion)
+                    planStore.saveBeltStats(stats)
+                    userSync?.pushBelt(promotion, stats)
+                }
+            }
+            go(Screen.BeltPromo)
+        } else {
+            belt = nextBelt.name
+            go(Screen.Main)
         }
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = Background,
-        bottomBar = {
-            BottomBar(
-                locked = !workoutDone,
-                selectedTab = selectedTab,
-                onDietClick = {
-                    if (workoutDone) {
-                        selectedTab = AppTab.Diet
-                    }
-                },
-                onProfileClick = {
-                    if (workoutDone) {
-                        selectedTab = AppTab.Profile
-                    }
-                },
+    suspend fun routeAfterAuth() {
+        authError = null
+        authInfo = null
+        val snapshot = if (userSync != null) {
+            authLoading = true
+            try {
+                userSync.loadBestAvailable()
+            } finally {
+                authLoading = false
+            }
+        } else {
+            com.stopwatch.dev.data.UserSnapshot(
+                profile = planStore.loadProfile(),
+                plan = planStore.loadPlan(),
+                belt = planStore.loadBelt(),
+                stats = planStore.loadBeltStats(),
+                updatedAtMs = planStore.lastModifiedMs(),
             )
-        },
-    ) { innerPadding ->
-        when (selectedTab) {
-            AppTab.Train -> TrainScreen(
-                modifier = Modifier.padding(innerPadding),
-                running = running,
-                elapsedSeconds = elapsedSeconds,
-                workoutDone = workoutDone,
-                onToggleWorkout = {
-                    if (running) {
-                        running = false
-                        workoutDone = true
+        }
+        beltStats = snapshot.stats
+        belt = snapshot.belt.name
+        if (snapshot.profile != null && snapshot.plan != null) {
+            applySnapshot(snapshot.profile, snapshot.plan, snapshot.belt, snapshot.stats)
+            go(Screen.Main)
+        } else {
+            applySnapshot(null, null, snapshot.belt, snapshot.stats)
+            go(Screen.Onboard)
+        }
+    }
+
+    fun signOut() {
+        authRepo.signOut()
+        profile = null
+        plan = null
+        session = null
+        beltStats = BeltStats()
+        promoFrom = null
+        promoTo = null
+        authError = null
+        authInfo = null
+        go(Screen.Login)
+    }
+
+    LaunchedEffect(uid) {
+        if (uid == null) {
+            profile = null
+            plan = null
+            session = null
+            if (currentScreen != Screen.Login) {
+                go(Screen.Login)
+            }
+        } else if (currentScreen == Screen.Login && authUser != null) {
+            routeAfterAuth()
+        }
+    }
+
+    when (currentScreen) {
+        Screen.Login -> LoginScreen(
+            isLoading = authLoading,
+            errorMessage = authError,
+            infoMessage = authInfo,
+            onSubmit = { email, password, isLogin ->
+                authError = null
+                authInfo = null
+                authLoading = true
+                scope.launch {
+                    val result = if (isLogin) {
+                        authRepo.signIn(email, password)
                     } else {
-                        elapsedSeconds = 0L
-                        running = true
-                        workoutDone = false
+                        authRepo.signUp(email, password)
+                    }
+                    result.onSuccess { routeAfterAuth() }
+                        .onFailure {
+                            authLoading = false
+                            authError = (it as? AuthException)?.message ?: it.message
+                        }
+                }
+            },
+            onForgotPassword = { email ->
+                authError = null
+                authInfo = null
+                authLoading = true
+                scope.launch {
+                    authRepo.sendPasswordReset(email)
+                        .onSuccess { authInfo = "重置邮件已发送，请查收邮箱" }
+                        .onFailure { authError = (it as? AuthException)?.message ?: it.message }
+                    authLoading = false
+                }
+            },
+        )
+
+        Screen.Onboard -> {
+            if (uid == null) {
+                go(Screen.Login)
+                return
+            }
+            OnboardingScreen { p ->
+                profile = p
+                generatingKey++
+                go(Screen.Generating)
+            }
+        }
+
+        Screen.Generating -> {
+            val p = profile
+            if (p == null) {
+                go(Screen.Onboard)
+                return
+            }
+            LaunchedEffect(p, generatingKey, isReassessment) {
+                val fromBelt = currentBelt
+                val result = PlanRepository.generate(p)
+                val finalPlan = result.plan.recalculateEstimates()
+                plan = finalPlan
+                val updatedStats = if (isReassessment) {
+                    beltStats.afterReassessment()
+                } else {
+                    beltStats.afterInitialPlan()
+                }
+                isReassessment = false
+                val targetBelt = BeltRules.beltFor(updatedStats)
+                persistAll(p, finalPlan, targetBelt, updatedStats)
+                navigateAfterProgress(fromBelt, updatedStats, targetBelt)
+            }
+            GeneratingPlanScreen()
+        }
+
+        Screen.BeltPromo -> {
+            val from = promoFrom ?: currentBelt
+            val to = promoTo ?: currentBelt
+            BeltPromotionScreen(
+                fromBelt = from,
+                toBelt = to,
+                stats = beltStats,
+                profile = profile,
+                onFinished = { go(Screen.Main) },
+            )
+        }
+
+        Screen.Main -> {
+            if (uid == null) {
+                go(Screen.Login)
+                return
+            }
+            MainScreen(
+                belt = currentBelt,
+                planTitle = plan?.title,
+                planSubtitle = plan?.let {
+                    "${it.totalSets} 组 · 约 ${it.estimatedMinutes} 分钟"
+                },
+                onStart = { go(Screen.Plan) },
+                onRegeneratePlan = {
+                    isReassessment = true
+                    if (profile != null) {
+                        generatingKey++
+                        go(Screen.Onboard)
+                    } else {
+                        go(Screen.Onboard)
+                    }
+                },
+                onSignOut = { signOut() },
+            )
+        }
+
+        Screen.Plan -> {
+            val p = plan ?: return
+            PlanScreen(
+                plan = p,
+                onBack = { go(Screen.Main) },
+                onStart = {
+                    session = WorkoutSession(plan = p)
+                    go(Screen.Training)
+                },
+                onPlanChange = { persistPlan(it) },
+            )
+        }
+
+        Screen.Training -> {
+            val s = session ?: return
+            TrainingScreen(
+                session = s,
+                onTick = { elapsed -> session = s.copy(elapsedSeconds = elapsed) },
+                onCompleteSet = {
+                    val (next, finished) = s.completeCurrentSet()
+                    session = next
+                    if (finished) go(Screen.Done) else go(Screen.Rest)
+                },
+            )
+        }
+
+        Screen.Rest -> {
+            val s = session ?: return
+            val msg = PlanFactory.encouragements[s.completedSets % PlanFactory.encouragements.size]
+            RestScreen(
+                encouragement = msg,
+                nextLabel = s.peekNextLabel(),
+                onFinished = { go(Screen.Training) },
+                onSkip = { go(Screen.Training) },
+            )
+        }
+
+        Screen.Done -> {
+            val s = session ?: return
+            DoneScreen(
+                session = s,
+                aiComment = buildAiComment(profile, s),
+                onUnlockDiet = { go(Screen.Diet) },
+                onHome = {
+                    val fromBelt = currentBelt
+                    val updatedStats = beltStats.afterWorkoutComplete()
+                    val targetBelt = BeltRules.beltFor(updatedStats)
+                    session = null
+                    scope.launch {
+                        val p = profile
+                        val t = plan
+                        if (p != null && t != null) {
+                            persistAll(p, t, targetBelt, updatedStats)
+                        } else {
+                            beltStats = updatedStats
+                            planStore.saveBeltStats(updatedStats)
+                            planStore.saveBelt(targetBelt)
+                        }
+                        navigateAfterProgress(fromBelt, updatedStats, targetBelt)
                     }
                 },
             )
-
-            AppTab.Diet -> DietCameraScreen(
-                modifier = Modifier.padding(innerPadding),
-                onBack = { selectedTab = AppTab.Train },
-            )
-
-            AppTab.Profile -> ProfileScreen(
-                modifier = Modifier.padding(innerPadding),
-                onBack = { selectedTab = AppTab.Train },
-            )
-        }
-    }
-}
-
-@Composable
-private fun TrainScreen(
-    modifier: Modifier = Modifier,
-    running: Boolean,
-    elapsedSeconds: Long,
-    workoutDone: Boolean,
-    onToggleWorkout: () -> Unit,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = "TODAY",
-            style = MaterialTheme.typography.labelSmall,
-            color = OnSurfaceVariant,
-        )
-        Text(
-            text = "今日训练 · 核心",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(top = 4.dp, bottom = 24.dp),
-        )
-
-        TimerRing(
-            elapsedSeconds = elapsedSeconds,
-            running = running,
-        )
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        WorkoutCard(exercises = todayPlan)
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        Button(
-            onClick = onToggleWorkout,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            shape = RoundedCornerShape(100.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-            contentPadding = ButtonDefaults.ContentPadding,
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        brush = Brush.horizontalGradient(
-                            colors = listOf(PrimaryOrange, SecondaryRed),
-                        ),
-                        shape = RoundedCornerShape(100.dp),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = when {
-                        running -> "结束训练"
-                        workoutDone -> "再来一组"
-                        else -> "开始训练"
-                    },
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                    ),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProfileScreen(
-    modifier: Modifier = Modifier,
-    onBack: () -> Unit,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.Default.ArrowBack,
-                    contentDescription = "返回训练",
-                    tint = MaterialTheme.colorScheme.onBackground,
-                )
-            }
-            Column(modifier = Modifier.padding(start = 4.dp)) {
-                Text(
-                    text = "我的",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Text(
-                    text = "账号与 App 设置",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = OnSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
-            }
         }
 
-        UpdateInfoCard(
-            modifier = Modifier.padding(top = 24.dp),
-            autoCheckOnLaunch = false,
-            showCheckButton = true,
-        )
+        Screen.Diet -> DietCameraScreen(onBack = { go(Screen.Main) })
     }
 }
 
-@Composable
-private fun TimerRing(elapsedSeconds: Long, running: Boolean) {
-    val minutes = elapsedSeconds / 60
-    val seconds = elapsedSeconds % 60
-    val timeText = "%02d:%02d".format(minutes, seconds)
-
-    Box(
-        modifier = Modifier
-            .size(220.dp)
-            .clip(CircleShape)
-            .background(SurfaceGlass)
-            .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = timeText,
-                style = MaterialTheme.typography.displayLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Text(
-                text = if (running) "训练中" else "准备就绪",
-                style = MaterialTheme.typography.labelSmall,
-                color = PrimaryOrange,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun WorkoutCard(exercises: List<Exercise>) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(SurfaceGlass)
-            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(24.dp))
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(
-            text = "训练计划",
-            style = MaterialTheme.typography.labelSmall,
-            color = OnSurfaceVariant,
-        )
-        exercises.forEach { exercise ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = exercise.name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Text(
-                    text = exercise.sets,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = PrimaryOrange,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun BottomBar(
-    locked: Boolean,
-    selectedTab: AppTab,
-    onDietClick: () -> Unit,
-    onProfileClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 32.dp, vertical = 20.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        BottomIcon(
-            icon = Icons.Default.CameraAlt,
-            label = "饮食",
-            locked = locked,
-            selected = selectedTab == AppTab.Diet,
-            onClick = onDietClick,
-        )
-        BottomIcon(
-            icon = Icons.Default.Person,
-            label = "我的",
-            locked = locked,
-            selected = selectedTab == AppTab.Profile,
-            onClick = onProfileClick,
-        )
-    }
-}
-
-@Composable
-private fun BottomIcon(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    locked: Boolean,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val tint = when {
-        locked -> OnSurfaceVariant.copy(alpha = 0.4f)
-        selected -> PrimaryOrange
-        else -> OnSurfaceVariant
-    }
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.clickable(enabled = !locked) { onClick() },
-    ) {
-        Icon(
-            imageVector = if (locked) Icons.Default.Lock else icon,
-            contentDescription = label,
-            tint = tint,
-            modifier = Modifier.size(24.dp),
-        )
-        Text(
-            text = if (locked) "练完解锁" else label,
-            style = MaterialTheme.typography.labelSmall,
-            color = tint,
-            modifier = Modifier.padding(top = 4.dp),
-        )
-    }
+private fun buildAiComment(profile: UserProfile?, session: WorkoutSession): String {
+    val goal = profile?.goal ?: "训练"
+    return "今天完成了 ${session.completedSets} 组${goal}训练，节奏稳定。下次可以尝试把组间休息缩短 10 秒，逐步提升强度。"
 }

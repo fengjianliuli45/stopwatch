@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Stopwatch v1</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+<style>
+.screen { display:none; position:fixed; inset:0; overflow-y:auto; }
+.screen.active { display:block; }
+/* Screen-specific styles are scoped */
+#scr-main2 {}
+body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #F5F0E8 0%, #E0E0E0 100%);
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .embossed-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 320px;
+            height: 320px;
+        }
+
+        /* The Frosted Glass Outer Ring */
+        .glass-refraction {
+            position: absolute;
+            width: 110%;
+            height: 110%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 
+                inset 0 0 20px rgba(255, 255, 255, 0.2),
+                0 10px 40px rgba(0, 0, 0, 0.05);
+            z-index: 1;
+        }
+
+        /* The Main Embossed Button Body */
+        .embossed-button {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #E8E8E8;
+            /* Neumorphic / Embossed Shadows */
+            box-shadow: 
+                8px 8px 16px #bebebe, 
+                -8px -8px 16px #ffffff,
+                inset 2px 2px 5px rgba(255,255,255,0.8),
+                inset -2px -2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10;
+            border: none;
+            outline: none;
+            overflow: hidden;
+        }
+
+        /* Metallic Texture Overlay */
+        .metallic-texture {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4) 0%, transparent 70%);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .embossed-button:active {
+            transform: scale(0.96);
+            box-shadow: 
+                inset 8px 8px 16px #bebebe, 
+                inset -8px -8px 16px #ffffff;
+        }
+
+        .start-text {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 3.5rem;
+            color: #2D2D2D;
+            letter-spacing: -0.02em;
+            text-shadow: 1px 1px 1px rgba(255,255,255,0.8);
+            z-index: 20;
+        }
+
+        /* Micro-interaction ring */
+        .pulse-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            animation: pulse 3s infinite;
+            z-index: 0;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    
+
+    body {
+      min-height: max(884px, 100dvh);
+    }
+#scr-login {}
+.metallic-gradient {
+            background: linear-gradient(135deg, #F5F0E8 0%, #E8E2D9 50%, #F5F0E8 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .metallic-sheen::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 0%,
+                rgba(255,255,255,0.1) 45%,
+                rgba(255,255,255,0.4) 50%,
+                rgba(255,255,255,0.1) 55%,
+                transparent 100%
+            );
+            transform: rotate(25deg);
+            animation: sheen 8s infinite linear;
+            pointer-events: none;
+        }
+
+        @keyframes sheen {
+            0% { transform: translateX(-100%) rotate(25deg); }
+            100% { transform: translateX(100%) rotate(25deg); }
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+        }
+
+        .input-focus-effect:focus-within {
+            border-color: #1A1A1A;
+            box-shadow: 0 0 0 1px #1A1A1A;
+        }
+    
+
+    body {
+      min-height: max(884px, 100dvh);
+    }
+#scr-plan {}
+.material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .metallic-gradient {
+            background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+#scr-training {}
+.metallic-gradient {
+            background: linear-gradient(135deg, #F5F0E8 0%, #FFFFFF 100%);
+        }
+        .timer-ring-shadow {
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05), 0 10px 30px rgba(0,0,0,0.08);
+        }
+        .pulse-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: .4; transform: scale(1.2); }
+        }
+        .timer-conic {
+            background: conic-gradient(from 0deg, #FF3B30 0%, #FF3B30 65%, #E5E5E5 65%, #E5E5E5 100%);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    
+
+    body {
+      min-height: max(884px, 100dvh);
+    }
+#scr-encourage {}
+.material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .bg-blur-overlay {
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(12px);
+        }
+        .ceramic-shadow {
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+    
+
+    body {
+      min-height: max(884px, 100dvh);
+    }
+
+.nav-btn {
+  position:fixed; bottom:20px; right:20px; z-index:100;
+  background:rgba(0,0,0,0.8); color:#fff; border:none;
+  padding:12px 20px; border-radius:24px; font-size:0.85em;
+  cursor:pointer; opacity:0.5; transition:opacity 0.2s;
+}
+.nav-btn:hover { opacity:1; }
+</style>
+</head>
+<body>
+<div class="screen active" id="scr-login">
+<!-- Main Background -->
+<main class="min-h-screen w-full flex items-center justify-center metallic-gradient p-6">
+<div class="metallic-sheen"></div>
+<!-- Logo / Brand Anchor (Visual only, no nav) -->
+<div class="fixed top-12 left-0 right-0 flex justify-center pointer-events-none">
+<span class="font-display font-black italic text-4xl tracking-tighter text-primary/10">FITNESS</span>
+</div>
+<!-- Login Card -->
+<div class="w-full max-w-md bg-surface rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.05)] p-8 md:p-10 relative z-10 animate-in fade-in zoom-in duration-700">
+<!-- Tabs -->
+<div class="flex gap-8 mb-12 border-b border-outline-variant/50">
+<button class="pb-4 text-lg font-headline font-bold text-primary border-b-2 border-primary transition-all">
+                    登录
+                </button>
+<button class="pb-4 text-lg font-headline font-medium text-on-surface-variant hover:text-primary transition-all">
+                    注册
+                </button>
+</div>
+<!-- Illustration Area -->
+<div class="mb-10 overflow-hidden rounded-lg aspect-[16/9]">
+<img class="w-full h-full object-cover" data-alt="A high-end, minimalist fitness photography shot in a bright ceramic white studio. A focused athlete is performing a clean movement. The lighting is soft, cold, and professional, emphasizing metallic textures and clean surfaces. The color palette is strictly monochromatic with warm bone-white highlights, reflecting a premium athletic lifestyle." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAgjoyhhQ172sbNDgRtdpnxnoB06Fs_gXQMwCqyJqz7qYny6SYLMT4qwJJGT7ALaL2hpV7k3a9Syb22eLyH_yZomkOAQIwIEMb_dxSH6POnTCoC8sKKhUt2DmrQVX-h3R6RvqSvvo-H2m5j4yVTQpRrFNN6xy6wIoX5kV9i5mrEsihjddPFVqhrx4KVtn4iktVAWfnhSn97_Xp5Qb95rVpNLDOeJ3JOeTlkybPVBU0S9y7HemTj2lBImA-3Aa9OI90IXuMRnFMK_qA"/>
+</div>
+<!-- Form -->
+<form class="space-y-6" onsubmit="return false;">
+<!-- Email Field -->
+<div class="space-y-2">
+<label class="text-xs font-label font-medium uppercase tracking-widest text-on-surface-variant ml-1">
+                        邮箱地址
+                    </label>
+<div class="group relative flex items-center border border-outline rounded-lg bg-surface transition-all input-focus-effect">
+<span class="material-symbols-outlined absolute left-4 text-on-surface-variant group-focus-within:text-primary">mail</span>
+<input class="w-full py-4 pl-12 pr-4 bg-transparent border-none focus:ring-0 text-primary font-medium placeholder:text-on-surface-variant/40" placeholder="example@fitness.com" type="email"/>
+</div>
+</div>
+<!-- Password Field -->
+<div class="space-y-2">
+<label class="text-xs font-label font-medium uppercase tracking-widest text-on-surface-variant ml-1">
+                        密码
+                    </label>
+<div class="group relative flex items-center border border-outline rounded-lg bg-surface transition-all input-focus-effect">
+<span class="material-symbols-outlined absolute left-4 text-on-surface-variant group-focus-within:text-primary">lock</span>
+<input class="w-full py-4 pl-12 pr-12 bg-transparent border-none focus:ring-0 text-primary font-medium placeholder:text-on-surface-variant/40" placeholder="••••••••" type="password"/>
+<button class="absolute right-4 text-on-surface-variant hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</div>
+</div>
+<!-- Forgot Password -->
+<div class="flex justify-end">
+<a class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors" href="#">
+                        忘记密码？
+                    </a>
+</div>
+<!-- Login Button -->
+<button class="group relative w-full bg-primary text-on-primary font-headline font-bold py-5 rounded-lg overflow-hidden transition-all active:scale-[0.98] hover:shadow-lg" type="submit">
+<span class="relative z-10">登录</span>
+<div class="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+</button>
+</form>
+<!-- Social Login Divider -->
+<div class="relative my-10">
+<div class="absolute inset-0 flex items-center">
+<div class="w-full border-t border-outline-variant"></div>
+</div>
+<div class="relative flex justify-center text-xs uppercase tracking-widest">
+<span class="bg-surface px-4 text-on-surface-variant/50">或其他方式</span>
+</div>
+</div>
+<!-- Social Login Buttons -->
+<div class="grid grid-cols-2 gap-4">
+<button class="flex items-center justify-center gap-2 py-3 border border-outline rounded-lg hover:bg-surface-variant/30 transition-all">
+<span class="material-symbols-outlined text-lg">brand_awareness</span>
+<span class="text-sm font-medium">WeChat</span>
+</button>
+<button class="flex items-center justify-center gap-2 py-3 border border-outline rounded-lg hover:bg-surface-variant/30 transition-all">
+<span class="material-symbols-outlined text-lg">shield_with_heart</span>
+<span class="text-sm font-medium">Apple</span>
+</button>
+</div>
+</div>
+<!-- Footer Decoration -->
+<div class="fixed bottom-8 text-on-surface-variant/40 text-[10px] font-label tracking-[0.2em] uppercase">
+            Designed for Peak Performance © 2024
+        </div>
+</main>
+<script>
+        // Subtle micro-interaction for the login button
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin">progress_activity</span>';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }, 1500);
+        });
+
+        // Toggle Password visibility
+        const toggleBtn = document.querySelector('button[type="button"]');
+        const passInput = document.querySelector('input[type="password"]');
+        toggleBtn.addEventListener('click', () => {
+            const isPass = passInput.type === 'password';
+            passInput.type = isPass ? 'text' : 'password';
+            toggleBtn.querySelector('span').textContent = isPass ? 'visibility_off' : 'visibility';
+        });
+    </script>
+</div>
+<div class="screen" id="scr-plan">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 px-6 py-4 flex items-center justify-between bg-white/20 backdrop-blur-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface">arrow_back</span>
+</div>
+<h1 class="font-headline text-headline-sm font-bold text-on-surface">Workout Overview</h1>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface">more_vert</span>
+</div>
+</header>
+<main class="w-full max-w-md pt-20 pb-32 px-6 flex flex-col gap-8">
+<!-- Stats Bar -->
+<section class="flex justify-between items-center py-4 px-2">
+<div class="flex flex-col items-center gap-1">
+<span class="text-on-surface-variant font-label text-xs tracking-wider">TIME</span>
+<span class="font-headline font-bold text-xl">25m</span>
+</div>
+<div class="h-8 w-px bg-on-surface-variant/20"></div>
+<div class="flex flex-col items-center gap-1">
+<span class="text-on-surface-variant font-label text-xs tracking-wider">SETS</span>
+<span class="font-headline font-bold text-xl">6 sets</span>
+</div>
+<div class="h-8 w-px bg-on-surface-variant/20"></div>
+<div class="flex flex-col items-center gap-1">
+<span class="text-on-surface-variant font-label text-xs tracking-wider">BURN</span>
+<span class="font-headline font-bold text-xl">180kcal</span>
+</div>
+</section>
+<!-- Interactive Body Section -->
+<section class="relative aspect-square w-full flex items-center justify-center py-4">
+<div class="absolute inset-0 bg-white/40 rounded-full blur-3xl opacity-50 scale-75"></div>
+<img alt="Anatomical human figure highlighting muscle groups including chest, shoulders, and thighs in a vibrant red color against a minimalist white background." class="relative z-10 w-full h-full object-contain drop-shadow-2xl" src="https://lh3.googleusercontent.com/aida/AP1WRLtC2t_LOf1fdKpZUKg6n2USgMJMuWzBK4PG-NgWMixzEGJTxQ_6jdPx0jk-r9FJpXeiryEMhwrIksUsAOUtb9uL-fstTiW_siv1w2OkWuzbqUd4CzMUxhTi3y5skEtmEzX9psSXHgDkL6yyIr8vQTp57PSTSbtanBnFD1FYyrWXIXwe86ylXqAiMvLOYZNTUQ-m2gmHqcnBW8SQ0fWOrk03R7C0Uink2_SOlsFXKPPBXk9M6bzxM6IxfA"/>
+</section>
+<!-- Exercise List -->
+<section class="flex flex-col gap-4">
+<div class="flex justify-between items-end mb-2">
+<h2 class="font-headline font-bold text-lg text-on-surface">训练计划</h2>
+<span class="text-on-surface-variant text-sm font-medium">3 组动作</span>
+</div>
+<div class="flex flex-col gap-3 max-h-[400px] overflow-y-auto hide-scrollbar pb-4">
+<!-- Card 1 -->
+<div class="glass-card p-4 rounded-xl flex items-center gap-4 transition-transform active:scale-95">
+<div class="w-16 h-16 bg-primary/10 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-3xl">fitness_center</span>
+</div>
+<div class="flex-1">
+<h3 class="font-headline font-bold text-on-surface">深蹲</h3>
+<p class="text-on-surface-variant text-sm">Squats · 下肢爆发力</p>
+</div>
+<div class="bg-on-surface text-white px-3 py-1 rounded-full font-bold">
+                        x20
+                    </div>
+</div>
+<!-- Card 2 -->
+<div class="glass-card p-4 rounded-xl flex items-center gap-4 transition-transform active:scale-95">
+<div class="w-16 h-16 bg-primary/10 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-3xl">exercise</span>
+</div>
+<div class="flex-1">
+<h3 class="font-headline font-bold text-on-surface">俯卧撑</h3>
+<p class="text-on-surface-variant text-sm">Push-ups · 胸部训练</p>
+</div>
+<div class="bg-on-surface text-white px-3 py-1 rounded-full font-bold">
+                        x15
+                    </div>
+</div>
+<!-- Card 3 -->
+<div class="glass-card p-4 rounded-xl flex items-center gap-4 transition-transform active:scale-95">
+<div class="w-16 h-16 bg-primary/10 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-3xl">timer</span>
+</div>
+<div class="flex-1">
+<h3 class="font-headline font-bold text-on-surface">平板支撑</h3>
+<p class="text-on-surface-variant text-sm">Plank · 核心稳定性</p>
+</div>
+<div class="bg-on-surface text-white px-3 py-1 rounded-full font-bold">
+                        30s
+                    </div>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Action Area -->
+<div class="fixed bottom-0 w-full max-w-md p-6 bg-gradient-to-t from-white/90 to-transparent backdrop-blur-sm">
+<button class="w-full bg-on-surface text-white py-5 rounded-full font-headline font-bold text-lg shadow-xl shadow-black/10 active:scale-98 transition-all duration-200">
+            确认开始
+        </button>
+</div>
+<script>
+        // Micro-interaction for cards
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('touchstart', () => {
+                card.style.backgroundColor = 'rgba(255, 255, 255, 0.9)';
+            });
+            card.addEventListener('touchend', () => {
+                card.style.backgroundColor = 'rgba(255, 255, 255, 0.7)';
+            });
+        });
+    </script>
+</div>
+<div class="screen" id="scr-main2">
+<div class="embossed-container" id="mainAction">
+<!-- Background pulse effect -->
+<div class="pulse-ring"></div>
+<!-- Glassmorphism border ring -->
+<div class="glass-refraction"></div>
+<!-- The Button -->
+<button aria-label="开始训练" class="embossed-button">
+<div class="metallic-texture"></div>
+<span class="start-text">开始</span>
+</button>
+</div>
+<!-- Background Subtle Atmospheric Noise (CSS Pattern) -->
+<div class="fixed inset-0 pointer-events-none opacity-[0.03]" style="background-image: url('https://www.transparenttextures.com/patterns/brushed-alum.png')"></div>
+<script>
+        document.getElementById('mainAction').addEventListener('click', function() {
+            // Haptic-like feedback visual
+            const btn = this.querySelector('.embossed-button');
+            btn.style.transition = 'all 0.1s ease-out';
+            
+            // Artificial delay to simulate a premium tactile feel
+            setTimeout(() => {
+                console.log('Action Triggered: Starting Workout');
+                // Potential navigation or animation logic here
+            }, 150);
+        });
+
+        // Hover tilt effect
+        const container = document.querySelector('.embossed-container');
+        document.addEventListener('mousemove', (e) => {
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 45;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 45;
+            container.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        document.addEventListener('mouseleave', () => {
+            container.style.transition = 'all 0.5s ease';
+            container.style.transform = `rotateY(0deg) rotateX(0deg)`;
+        });
+    </script>
+</div>
+<div class="screen" id="scr-training">
+<!-- Top Navigation (Shell logic: suppressed for focus journey) -->
+<header class="w-full flex justify-between items-center px-6 pt-12 pb-4">
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-black/5 transition-colors">
+<span class="material-symbols-outlined">close</span>
+</button>
+<div class="flex items-center gap-2 px-3 py-1 bg-black/5 rounded-full">
+<span class="text-xs font-label font-semibold tracking-wider uppercase text-on-surface-variant">1/3组</span>
+</div>
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-black/5 transition-colors">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</header>
+<main class="flex-1 flex flex-col items-center justify-between px-8 py-4">
+<!-- Top Section: Exercise Detail -->
+<section class="text-center mt-4">
+<h1 class="font-headline font-extrabold text-5xl tracking-tight text-on-surface">深蹲</h1>
+<p class="font-display font-black text-4xl text-accent mt-2">x20</p>
+</section>
+<!-- Center Section: Timer Ring -->
+<section class="relative flex items-center justify-center w-full max-w-[320px] aspect-square">
+<!-- Background Ring Glow -->
+<div class="absolute inset-0 bg-accent/5 rounded-full blur-3xl"></div>
+<!-- Metallic Progress Ring -->
+<div class="relative w-full h-full rounded-full p-[6px] timer-conic timer-ring-shadow">
+<div class="w-full h-full rounded-full bg-white flex flex-col items-center justify-center shadow-inner">
+<span class="font-display font-bold text-6xl tracking-tight tabular-nums text-on-surface">02:35</span>
+<span class="font-label text-on-surface-variant font-medium mt-1 tracking-widest text-xs">ELAPSED TIME</span>
+</div>
+</div>
+<!-- Dynamic Illustration (Injected) -->
+<div class="absolute -bottom-12 -right-4 w-40 h-40 bg-white/20 backdrop-blur-md rounded-2xl border border-white/50 shadow-xl overflow-hidden hidden md:block">
+<img class="w-full h-full object-cover" data-alt="A high-end 3D digital illustration of a fitness athlete performing a perfect squat in a futuristic minimalist gym. The scene is lit with soft metallic white lighting and subtle red glowing accents. The art style is clean, hyper-realistic, and corporate-tech, conveying precision and energy." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr60BPh5_20n4PkWyLbCepXNJb1zjV1y0mLDe4BX0CHOYPEfawvXHa23m0HHg9KathQNHxXNe2FKiYywkgepRxD3pjecEfaimYV5_IPQtwCkp-49WnuhWQWv3GZrepjJinxe4cjE9zQWu4lfia8zUU5mBbXG372t9XreQz68uorf5jrUgJhAowKG417BYAs6r1ZeYs6wkR6Rong4X7o8AQLL0kOm6d42wRfFx_yxndG9e4M4K9RqDggKyTYYEIujNRymzW1wvsPoQ"/>
+</div>
+</section>
+<!-- Bottom Section: Controls & Status -->
+<section class="w-full flex flex-col items-center gap-8 mb-8">
+<!-- Pagination Dots -->
+<div class="flex gap-2">
+<div class="w-2.5 h-2.5 rounded-full bg-accent"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-outline-variant"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-outline-variant"></div>
+</div>
+<!-- Primary Action Button -->
+<button class="w-full py-5 bg-on-surface text-on-primary rounded-full font-headline font-bold text-lg shadow-2xl active:scale-95 transition-all duration-150">
+                完成本组
+            </button>
+<!-- AI Status Indicator -->
+<div class="flex items-center gap-3 bg-white/40 backdrop-blur-sm px-5 py-2.5 rounded-full border border-white/60">
+<div class="relative flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-accent"></span>
+</div>
+<span class="font-label text-sm font-semibold tracking-wide text-on-surface">AI 姿态检测中</span>
+</div>
+</section>
+</main>
+<!-- Invisible background details for premium feel -->
+<div class="fixed top-0 left-0 w-full h-full pointer-events-none z-[-1] opacity-40">
+<div class="absolute top-[10%] left-[-10%] w-[50%] h-[50%] bg-accent/5 rounded-full blur-[120px]"></div>
+<div class="absolute bottom-[5%] right-[-10%] w-[60%] h-[60%] bg-on-surface/5 rounded-full blur-[150px]"></div>
+</div>
+<!-- Script for simple micro-interactions -->
+<script>
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Haptic feedback simulation
+                if ('vibrate' in navigator) {
+                    navigator.vibrate(10);
+                }
+            });
+        });
+
+        // Simple timer logic simulation
+        let seconds = 155; // 02:35
+        const timerDisplay = document.querySelector('.font-display.text-6xl');
+        
+        setInterval(() => {
+            seconds++;
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            timerDisplay.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }, 1000);
+    </script>
+</div>
+<div class="screen" id="scr-encourage">
+<!-- Top Navigation Anchor (As defined in JSON) -->
+<nav class="flex justify-between items-center w-full px-4 h-16 bg-surface dark:bg-surface sticky top-0 z-10">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary dark:text-primary">menu</span>
+<h1 class="text-xl font-headline font-black text-primary dark:text-primary">FitPulse</h1>
+</div>
+<div class="flex items-center">
+<span class="material-symbols-outlined text-primary dark:text-primary">notifications</span>
+</div>
+</nav>
+<!-- Main Content Canvas (Background View) -->
+<main class="px-6 py-4 space-y-8">
+<section class="space-y-4">
+<div class="h-48 rounded-lg bg-primary-container relative overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A high-key action photograph of a bright, modern fitness studio with floor-to-ceiling windows. Sunlight streams onto a polished wooden floor. Minimalist exercise equipment in matte black and chrome is neatly arranged. The overall aesthetic is clean, professional, and inspiring, utilizing a monochromatic light-mode color palette with high-contrast shadows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcnMLegafIkqhcdpuKQZj5vyLORXqT5IG-hBGU-aI2jAXPc_MlUbNDuin42S0a-MOpHARMjxRHIIydJuZzA5IpLuYmdCd1uiSEyZrNCMQBpwVIIlrT1kWMK6rz_BGBMWk_YomTwja5i-9ZbMKOKxMiLBpgYWEy_hs_c5yluuJx1AlPXe2BB8Edwv0Gyx8lgs6Fpe-eoJY6ajdUy1bB3nHgsFK9wo9_MH5lJkbBRtGKFIMtUR54hA0HB1VKMjrfuReK73HKlGPbdJc"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6">
+<h2 class="text-white font-headline font-bold text-2xl leading-tight">今日训练<br/>极致燃脂挑战</h2>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="p-6 rounded-lg bg-surface border border-outline-variant ceramic-shadow">
+<p class="text-on-surface-variant font-label text-sm uppercase tracking-wider">训练时长</p>
+<p class="text-3xl font-headline font-black mt-1">45<span class="text-sm ml-1">min</span></p>
+</div>
+<div class="p-6 rounded-lg bg-surface border border-outline-variant ceramic-shadow">
+<p class="text-on-surface-variant font-label text-sm uppercase tracking-wider">消耗能量</p>
+<p class="text-3xl font-headline font-black mt-1">320<span class="text-sm ml-1">kcal</span></p>
+</div>
+</div>
+</section>
+</main>
+<!-- ENCOURAGEMENT MODAL OVERLAY -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-6 bg-blur-overlay">
+<div class="flex flex-col items-center w-full max-w-sm">
+<!-- Encouragement Card -->
+<div class="bg-surface rounded-lg w-full ceramic-shadow p-8 flex flex-col items-center text-center animate-float">
+<!-- Avatar Section -->
+<div class="relative mb-6">
+<div class="w-24 h-24 rounded-full bg-orange-100 flex items-center justify-center overflow-hidden border-4 border-white shadow-sm">
+<img class="w-full h-full object-cover" data-alt="A warm, friendly portrait of a fit young man smiling at the camera, wearing professional workout gear. The background is a soft-focus gym environment with warm ambient lighting. The lighting is high-key and flattering, emphasizing a healthy glow and positive community energy. The image is clean and vibrant." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBen2zeCpaZtDGDVRcDZg4DL_SUFHsG_psZksVBQgulGH-nYbaprUPWlG9vI5JZUwmWX1SYTP_ZNgRjeJoEqg4hiv29FluOed0Zj1koJWV-e0TgiYYtjI8Qjfa6Xd1h-T-DLRSBkAaz2nzF5wsxayoVloG8EckJfmkXs38MjN3EeQfnow6J2uEtOvEiKYGfnAI4cMywWD7HAK6jbNcT6I2-5PsXfXIkxDFD0HP1t2qzDCUE0my9kOu5P3KQvlQHP0Sm0bgihCmq4XI"/>
+</div>
+<!-- Heart Icon Overlay -->
+<div class="absolute -bottom-1 -right-1 bg-error w-8 h-8 rounded-full flex items-center justify-center border-2 border-white text-white">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</div>
+</div>
+<!-- Motivational Content -->
+<div class="space-y-2 mb-8">
+<h3 class="text-2xl font-headline font-extrabold text-primary leading-snug">加油！<br/>每一滴汗都算数</h3>
+<p class="text-on-surface-variant font-medium">— 同道 · 小明</p>
+</div>
+<!-- Action Buttons -->
+<div class="flex gap-3 w-full mb-8">
+<button class="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-error/10 text-error font-bold active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span>点赞</span>
+</button>
+<button class="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-primary-container text-on-surface font-bold active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-xl">person_add</span>
+<span>关注</span>
+</button>
+</div>
+<!-- Divider -->
+<div class="w-full h-px bg-outline-variant mb-8"></div>
+<!-- Camera Prompt -->
+<div class="space-y-4 flex flex-col items-center">
+<p class="text-on-surface-variant font-medium text-sm">也拍一张鼓励下一个人？</p>
+<button class="w-16 h-16 rounded-full bg-primary text-white flex items-center justify-center shadow-lg active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-3xl">photo_camera</span>
+</button>
+</div>
+</div>
+<!-- Footer Skip Action -->
+<button class="mt-8 text-white/80 font-medium tracking-widest text-sm hover:text-white transition-colors">
+                跳过
+            </button>
+</div>
+</div>
+<!-- Bottom Navigation Shell (As defined in JSON) -->
+<nav class="fixed bottom-0 left-0 w-full z-[40] flex justify-around items-center py-3 bg-surface border-t border-outline-variant shadow-lg">
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label text-xs">首页</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">fitness_center</span>
+<span class="font-label text-xs">锻炼</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label text-xs">社区</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label text-xs">我的</span>
+</a>
+</nav>
+<script>
+        // Simple click interaction to hide modal
+        document.querySelector('.fixed.inset-0').addEventListener('click', function(e) {
+            if (e.target === this || e.target.innerText === '跳过') {
+                this.classList.add('opacity-0', 'pointer-events-none');
+                this.style.transition = 'opacity 0.3s ease-out';
+            }
+        });
+    </script>
+</div>
+
+<button class="nav-btn" onclick="nextScreen()">下一屏 →</button>
+<script>
+const screens = ['login','plan','main2','training','encourage'];
+let idx = 0;
+function nextScreen() {
+  document.getElementById('scr-'+screens[idx]).classList.remove('active');
+  idx = (idx + 1) % screens.length;
+  document.getElementById('scr-'+screens[idx]).classList.add('active');
+}
+</script>
+</body>
+</html>

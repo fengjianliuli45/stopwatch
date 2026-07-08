@@ -35,6 +35,10 @@ class Handler(SimpleHTTPRequestHandler):
             self.path = "/index.html"
         super().do_GET()
 
+    def end_headers(self) -> None:
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+        super().end_headers()
+
     def _apk_latest(self) -> None:
         query = urllib.parse.urlsplit(self.path).query
         params = urllib.parse.parse_qs(query)

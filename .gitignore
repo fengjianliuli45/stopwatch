@@ -1,0 +1,28 @@
+# Android / Gradle
+android/.gradle/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Local build output
+build/
+
+# Superpowers dev server state
+.superpowers/**/state/server.log
+.superpowers/**/state/server.pid
+.superpowers/**/state/server-info
+.superpowers/**/state/server-stopped
+
+# OS / editor
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# Env / secrets (never commit)
+.env
+.env.*
+*.pem

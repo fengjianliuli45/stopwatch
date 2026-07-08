@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "641208627683",
+    "project_id": "generations-44942",
+    "storage_bucket": "generations-44942.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:641208627683:android:bb65a0c6af16e85b18b0d6",
+        "android_client_info": {
+          "package_name": "com.stopwatch.dev"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "641208627683-t7daikvi82qok2vf13qc8eugcq471eeq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCFZxyqKtKwlhSwtnWPl909DNcHh8hOvy0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "641208627683-t7daikvi82qok2vf13qc8eugcq471eeq.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -206,7 +206,8 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
 fi
 
 echo "==> Upload GCS"
-/usr/bin/gcloud storage cp "$FINAL_APK" "gs://${BUCKET}/${GCS_PATH}" --project "$PROJECT"
+CLOUDSDK_PYTHON="${CLOUDSDK_PYTHON:-/usr/bin/python3}" \
+  /usr/bin/gcloud storage cp "$FINAL_APK" "gs://${BUCKET}/${GCS_PATH}" --project "$PROJECT"
 
 PAYLOAD="$(python3 <<PY
 import json

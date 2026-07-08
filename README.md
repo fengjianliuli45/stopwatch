@@ -13,6 +13,7 @@ AI 健身教练 — 像秒表一样简单。打开即练，AI 根据你的身体
 | [v1 设计规格](docs/superpowers/specs/2026-07-03-stopwatch-v1-design.md) | 屏幕流、段位、同道鼓励、饮食解锁 |
 | [实现计划](docs/superpowers/specs/2026-07-04-stopwatch-implementation-plan.md) | Android MVP 分阶段交付 |
 | [设计分析日志](docs/Stopwatch-设计分析.md) | Tobias 视角设计评审与行动项（持续追加） |
+| [Tobias 设计师 Skill](skills/tobias-van-schneider-perspective/) | 女娲蒸馏 · 设计思维框架（2026-07-07） |
 | 设计稿 PNG | `web/assets/`（主屏 / 计划概览 / 肌肉图） |
 
 ## 技术栈

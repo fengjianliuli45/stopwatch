@@ -1,8 +1,6 @@
 const APK_CHANNEL = "release";
-const APK_LATEST_URL =
-  location.protocol.startsWith("http") && !location.hostname.includes("localhost")
-    ? `/api/apk/latest?channel=${APK_CHANNEL}`
-    : `https://gen-hub-641208627683.asia-southeast1.run.app/api/v1/apk/latest?channel=${APK_CHANNEL}`;
+// Always proxy through local server — avoids CORS and keeps backend URL hidden
+const APK_LATEST_URL = `/api/apk/latest?channel=${APK_CHANNEL}`;
 
 const downloadLink = document.getElementById("download-apk");
 const versionHint = document.getElementById("version-hint");
